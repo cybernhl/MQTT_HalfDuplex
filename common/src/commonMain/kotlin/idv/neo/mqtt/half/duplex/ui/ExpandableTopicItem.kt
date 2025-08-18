@@ -1,9 +1,13 @@
 package idv.neo.mqtt.half.duplex.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -25,16 +29,17 @@ import androidx.compose.ui.unit.dp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExpandableTopicItem(topic: String, messages: List<String>) {
-    var expanded by remember { mutableStateOf(true) }
+    var expanded by remember { mutableStateOf(true) } // Default to expanded, or false as needed
+
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
         shape = MaterialTheme.shapes.medium,
         tonalElevation = 1.dp,
         shadowElevation = 1.dp
     ) {
-        Column(
-            modifier = Modifier.clickable { expanded = !expanded }
-        ) {
+        Column { // Outer column for the topic header and the message list
             ListItem(
                 headlineContent = { Text(topic, style = MaterialTheme.typography.titleSmall) },
                 trailingContent = {
@@ -43,36 +48,49 @@ fun ExpandableTopicItem(topic: String, messages: List<String>) {
                         contentDescription = if (expanded) "Collapse" else "Expand"
                     )
                 },
-                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface) // 使ListItem背景与Surface一致或稍有不同
+                colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+                modifier = Modifier.clickable { expanded = !expanded } // Clickable on the ListItem itself
             )
 
-            if (expanded) {
+            // AnimatedVisibility for smoother expand/collapse
+            AnimatedVisibility(visible = expanded) {
                 if (messages.isEmpty()) {
                     Text(
                         "No messages for this topic",
-                        modifier = Modifier.padding(
-                            start = 16.dp,
-                            top = 4.dp,
-                            bottom = 8.dp,
-                            end = 16.dp
-                        ),
+                        modifier = Modifier
+                            .fillMaxWidth() // Ensure it takes width
+                            .padding(
+                                start = 16.dp,
+                                top = 8.dp, // Adjusted padding
+                                bottom = 12.dp, // Adjusted padding
+                                end = 16.dp
+                            ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
-                        messages.forEachIndexed { index, msg ->
+                    // Use LazyColumn for the messages
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            // Set a maximum height for the LazyColumn to prevent it from
+                            // taking too much space if one topic has thousands of messages.
+                            // Adjust this value based on your UI needs.
+                            .heightIn(max = 300.dp) // Example: Max height of 300.dp
+                            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                    ) {
+                        itemsIndexed(messages, key = { index, _ -> index }) { index, msg ->
                             Text(
                                 text = msg,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
+                                    .padding(vertical = 6.dp), // Slightly more padding for readability
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             if (index < messages.size - 1) {
                                 Divider(
                                     thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f) // Softer divider
                                 )
                             }
                         }
