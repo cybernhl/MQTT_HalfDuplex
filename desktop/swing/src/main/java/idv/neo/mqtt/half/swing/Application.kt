@@ -36,16 +36,14 @@ import javax.swing.tree.DefaultTreeModel
 import javax.swing.tree.TreePath
 import javax.swing.tree.TreeSelectionModel
 import kotlinx.coroutines.flow.launchIn
-import javax.swing.*
 
 fun main() = SwingUtilities.invokeLater {
     createAndShowGUI()
 }
 
-
 // Helper to keep track of tree nodes for topics
-val sentTopicNodes = mutableMapOf<String, DefaultMutableTreeNode>()
-val receivedTopicNodes = mutableMapOf<String, DefaultMutableTreeNode>()
+private val sentTopicNodes = mutableMapOf<String, DefaultMutableTreeNode>()
+private val receivedTopicNodes = mutableMapOf<String, DefaultMutableTreeNode>()
 
 private fun createAndShowGUI() {
     val frame = JFrame("MQTT Relay")
